@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои задачи — Менеджер задач{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">Мои задачи</h1>
+        <p class="text-muted mb-0">Всего задач: {{ counts.total }}</p>
+    </div>
+    <a class="btn btn-success btn-lg mt-2 mt-sm-0" href="{% url 'tasks:create' %}">
+        ＋ Новая задача
+    </a>
+</div>
+
+<div class="d-flex flex-wrap mb-3" role="group" aria-label="Фильтр задач">
+    <a href="?status=all{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+       class="btn btn-sm mr-2 mb-2 {% if status == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Все <span class="badge badge-light">{{ counts.total }}</span>
+    </a>
+    <a href="?status=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+       class="btn btn-sm mr-2 mb-2 {% if status == 'active' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Активные <span class="badge badge-light">{{ counts.active }}</span>
+    </a>
+    <a href="?status=completed{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+       class="btn btn-sm mr-2 mb-2 {% if status == 'completed' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Выполненные <span class="badge badge-light">{{ counts.done }}</span>
+    </a>
+    <a href="?status=overdue{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+       class="btn btn-sm mr-2 mb-2 {% if status == 'overdue' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+        Просроченные <span class="badge badge-light">{{ counts.overdue }}</span>
+    </a>
+</div>
+
+<form method="get" class="form-inline mb-4">
+    <input type="hidden" name="status" value="{{ status }}">
+    <label for="task-search" class="sr-only">Поиск задач</label>
+    <input id="task-search" type="search" name="q" value="{{ query }}"
+           class="form-control mr-sm-2 mb-2" placeholder="Поиск по названию и описанию">
+    <button type="submit" class="btn btn-outline-secondary mb-2">Найти</button>
+    {% if query %}
+        <a href="?status={{ status }}" class="btn btn-link mb-2">Сбросить поиск</a>
+    {% endif %}
+</form>
+
+{% if tasks %}
+    <div class="task-list">
+        {% for task in tasks %}
+            <article class="card task-card mb-3
+                {% if task.completed %}task-card--completed{% elif task.is_overdue %}task-card--overdue{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start">
+                        <h2 class="h5 mb-2 mr-3 {% if task.completed %}task-title--completed{% endif %}">
+                            {{ task.title }}
+                        </h2>
+                        <div class="mb-2 text-nowrap">
+                            <span class="badge {{ task.priority_badge_class }} mr-1">
+                                Приоритет: {{ task.get_priority_display }}
+                            </span>
+                            {% if task.completed %}
+                                <span class="badge badge-success">✓ Выполнено</span>
+                            {% elif task.is_overdue %}
+                                <span class="badge badge-danger">! Просрочено</span>
+                            {% else %}
+                                <span class="badge badge-warning text-dark">В работе</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if task.description %}
+                        <p class="card-text">{{ task.description|linebreaksbr }}</p>
+                    {% else %}
+                        <p class="card-text text-muted font-italic">Описание не добавлено.</p>
+                    {% endif %}
+
+                    <p class="mb-1 small {% if task.is_overdue %}text-danger font-weight-bold{% else %}text-muted{% endif %}">
+                        {% if task.due_date %}
+                            Срок: <time datetime="{{ task.due_date|date:'c' }}">{{ task.due_date|date:'d.m.Y H:i' }}</time>
+                            {% if task.is_overdue %}<span aria-hidden="true">—</span> просрочено{% endif %}
+                        {% else %}
+                            Срок не указан
+                        {% endif %}
+                    </p>
+                    <p class="text-muted small mb-3">
+                        Создано: {{ task.date_added|date:'d.m.Y H:i' }}
+                    </p>
+
+                    <div class="task-actions d-flex flex-wrap">
+                        <a href="{% url 'tasks:edit' task.id %}"
+                           class="btn btn-sm btn-outline-primary mr-2 mb-1">
+                            Редактировать
+                        </a>
+                        <form method="post" action="{% url 'tasks:toggle' task.id %}" class="d-inline mr-2 mb-1">
+                            {% csrf_token %}
+                            {% if task.completed %}
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    Вернуть в работу
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    Отметить выполненной
+                                </button>
+                            {% endif %}
+                        </form>
+                        <a href="{% url 'tasks:delete' task.id %}"
+                           class="btn btn-sm btn-outline-danger mb-1">
+                            Удалить
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            {% if query or status != 'all' %}
+                <h2 class="h5">Ничего не найдено</h2>
+                <p class="text-muted mb-3">
+                    Попробуйте изменить условия поиска или выбрать другой фильтр.
+                </p>
+                <a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary">
+                    Показать все задачи
+                </a>
+            {% else %}
+                <h2 class="h5">У вас пока нет задач</h2>
+                <p class="text-muted mb-3">
+                    Создайте первую задачу и укажите её срок и приоритет.
+                </p>
+                <a href="{% url 'tasks:create' %}" class="btn btn-success">
+                    ＋ Создать задачу
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

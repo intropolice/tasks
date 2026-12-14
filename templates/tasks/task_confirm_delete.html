@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление задачи — Менеджер задач{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <h1 class="h3 text-danger mb-3">Удалить задачу?</h1>
+                <p>
+                    Вы собираетесь безвозвратно удалить задачу
+                    <strong>«{{ task.title }}»</strong>.
+                </p>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Приоритет</dt>
+                    <dd class="col-sm-8">{{ task.get_priority_display }}</dd>
+                    <dt class="col-sm-4">Срок</dt>
+                    <dd class="col-sm-8">
+                        {% if task.due_date %}
+                            {{ task.due_date|date:'d.m.Y H:i' }}
+                        {% else %}
+                            не указан
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-4">Состояние</dt>
+                    <dd class="col-sm-8">
+                        {% if task.completed %}выполнена{% else %}в работе{% endif %}
+                    </dd>
+                </dl>
+                <p class="text-muted small">
+                    Это действие нельзя отменить.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        Да, удалить задачу
+                    </button>
+                    <a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary">
+                        Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

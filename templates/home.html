@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — Менеджер задач{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-light border">
+    <h1 class="display-4">Менеджер задач</h1>
+    <p class="lead">
+        Простой и удобный способ организовать свои дела: ставьте сроки,
+        выбирайте приоритет и следите за прогрессом.
+    </p>
+    <hr class="my-4">
+    {% if user.is_authenticated %}
+        <p>С возвращением, <strong>{{ user.username }}</strong>!</p>
+        <a class="btn btn-primary btn-lg" href="{% url 'tasks:list' %}">Перейти к моим задачам</a>
+        <a class="btn btn-outline-success btn-lg" href="{% url 'tasks:create' %}">＋ Новая задача</a>
+    {% else %}
+        <p>
+            Зарегистрируйтесь, чтобы создавать задачи, назначать им сроки
+            и отмечать выполненные дела.
+        </p>
+        <a class="btn btn-primary btn-lg" href="{% url 'users:register' %}">Зарегистрироваться</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{% url 'users:login' %}">Войти</a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Сроки под контролем</h2>
+                <p class="card-text">
+                    Укажите дату и время выполнения — просроченные задачи
+                    будут выделены красным цветом и значком.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Приоритеты</h2>
+                <p class="card-text">
+                    Высокий, обычный и низкий приоритет помогают понять,
+                    за что взяться в первую очередь.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Только ваши задачи</h2>
+                <p class="card-text">
+                    Каждый пользователь видит и изменяет только собственные
+                    задачи. Чужие данные недоступны.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
